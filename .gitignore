@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets (API passwords)
+.env
+
+# Data: raw and interim can be re-created, so don't track them
+data/raw/*
+data/interim/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+
+# VS Code personal settings
+.vscode/
