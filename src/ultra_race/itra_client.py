@@ -107,4 +107,3 @@ def fetch_results(raceyear_id, tokens):
 if __name__ == "__main__":
     tokens = login()
     fetch_results(106248, tokens)
-display(editions)
