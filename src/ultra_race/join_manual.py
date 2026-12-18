@@ -7,6 +7,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 MANUAL_FILE = ROOT / "data" / "manual" / "Race Time Data Hand Gathered - Sheet1.csv"
 INTERIM_DIR = ROOT / "data" / "interim"
+MAX_TIME_LIMIT_HOURS = 50
 
 # If a hand-gathered title still doesn't match ITRA's event name after cleaning,
 # map it here. Keys and values are in cleaned form (lowercase, single spaces).
@@ -54,9 +55,17 @@ if __name__ == "__main__":
     # Left join: keep every ITRA edition, add the hand-gathered columns where found
     joined = editions.merge(manual[keys + manual_cols], on=keys, how="left",
                             validate="one_to_one", indicator=True)
+    
+    # Drop races with a time limit over the cutoff (the check is False for blank limits)
+    limit_hours = pd.to_timedelta(joined["time_limit"]).dt.total_seconds() / 3600
+    too_long = limit_hours > MAX_TIME_LIMIT_HOURS
+    print(f"Dropped for time limit over {MAX_TIME_LIMIT_HOURS} h:")
+    print(joined.loc[too_long, ["event_name", "race_date", "time_limit"]].to_string(index=False))
+    joined = joined[~too_long]
 
     # Same join for the runner table, via raceyear_id (many runners, one edition)
     runners = pd.read_csv(INTERIM_DIR / "runner_results.csv")
+    runners = runners[runners["raceyear_id"].isin(joined["raceyear_id"])]
     runners = runners.merge(joined[["raceyear_id"] + manual_cols],
                             on="raceyear_id", how="left", validate="many_to_one")
 

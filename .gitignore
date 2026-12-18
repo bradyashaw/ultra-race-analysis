@@ -234,3 +234,5 @@ data/interim/*
 # VS Code personal settings
 .vscode/
 .DS_Store
+
+data/raw/
